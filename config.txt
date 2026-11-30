@@ -1,0 +1,11 @@
+num-cpu 4
+scheduler "rr"
+quantum-cycles 5
+batch-process-freq 3
+min-ins 50
+max-ins 150
+delays-per-exec 0
+max-overall-mem 1024
+mem-per-frame 64
+min-mem-per-proc 64
+max-mem-per-proc 512
