@@ -14,7 +14,7 @@ Members:
 From this directory, compile with a C++17 compiler and pthread support:
 
 ```sh
-g++ -O2 -std=c++17 -pthread main.cpp cli.cpp simulator.cpp memory_manager.cpp instruction_parser.cpp config.cpp reports.cpp -o csopesy
+g++ -std=c++17 -O2 -pthread src/*.cpp -o csopesy
 ```
 
 ## Run
