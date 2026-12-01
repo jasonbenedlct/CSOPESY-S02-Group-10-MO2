@@ -36,8 +36,22 @@ void showProcessSmi(Sim& sim) {
     std::cout << "--------------------------------------------\n";
 }
 
-void showVmstat(Sim&) {
-    std::cout << "vmstat is not implemented yet.\n";
+void showVmstat(Sim& sim) {
+    u64 maxMem = sim.cfg.maxMem;
+    u64 used = sim.memory.usedBytes();
+    u64 idleTicks = sim.idleTicks;
+    u64 activeTicks = sim.activeTicks;
+    u64 numPagedIn = sim.memory.pagedIn();
+    u64 numPagedOut = sim.memory.pagedOut();
+
+    std::cout << "      Total memory " << maxMem << "B\n";
+    std::cout << "       Used memory " << used << "B\n";
+    std::cout << "       Free memory " << (maxMem - used) << "B\n";
+    std::cout << "    Idle cpu ticks " << idleTicks << "\n";
+    std::cout << "  Active cpu ticks " << activeTicks << "\n";
+    std::cout << "   Total cpu ticks " << (idleTicks + activeTicks) << "\n";
+    std::cout << "      Num paged in " << numPagedIn << "\n";
+    std::cout << "     Num paged out " << numPagedOut << "\n";
 }
 
 void showUtilReport(Sim&, bool saveToFile) {
