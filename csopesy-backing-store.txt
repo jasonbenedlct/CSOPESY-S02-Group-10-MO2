@@ -1,0 +1,2 @@
+# CSOPESY backing store: pid page data_hex
+# frame size: 64 bytes, pages stored: 0
