@@ -1,6 +1,10 @@
 #include "emulator.hpp"
 
 #include <iostream>
+#include <sstream>
+#include <iomanip>
+#include <fstream>
+#include <filesystem>
 
 // Placeholder hooks: replace these messages with the report and process-screen
 // behavior required by the MO1/MO2 specs.
@@ -54,8 +58,63 @@ void showVmstat(Sim& sim) {
     std::cout << "     Num paged out " << numPagedOut << "\n";
 }
 
-void showUtilReport(Sim&, bool saveToFile) {
-    std::cout << (saveToFile ? "report-util" : "screen -ls") << " is not implemented yet.\n";
+void showUtilReport(Sim& sim, bool saveToFile) {
+    const char* rule = "--------------------------------------";
+
+    int inUseCount = 0;
+    for (const Core& c: sim.cores)
+        if (c.p)
+            inUseCount++;
+
+    int cpuUtil = std::round(100.0 * inUseCount / sim.cfg.numCpu);
+    int numCores = sim.cores.size();
+
+    std::ostringstream out;
+    out << "CPU utilization: " << cpuUtil << "%\n";
+    out << "Cores used: " << inUseCount << "\n";
+    out << "Cores available: " << (numCores - inUseCount) << "\n\n";
+    out << rule << "\n";
+
+    out << "Running processes:\n";
+    for (const Core& c : sim.cores) {
+        if (!c.p) continue;
+
+        const PP& p = c.p;
+        int totalInstructions = p->code.size();
+        int currentLine = std::min((int) p->pc + 1, totalInstructions);
+
+        // util::formatTime(p.startTime)
+        out << std::left << std::setw(12) << p->name << " (" << p->created << ")    Core: "
+            << std::setw(6) << p->id << currentLine << " / " << totalInstructions << "\n";
+    }
+
+    out << "\nFinished processes:\n";
+    for (const PP& p : sim.order) {
+        if (p->state != FINISHED) continue;
+
+        int totalInstructions = p->code.size();
+        int currentLine = std::min((int) p->pc + 1, totalInstructions);
+
+        // util::formatTime(p->startTime)
+        out << std::left << std::setw(12) << p->name << " (" << p->created
+            << ")    Finished     " << currentLine << " / " << totalInstructions << "\n";
+    }
+    out << rule << "\n";
+
+    if (saveToFile) {
+        // TODO: Save to txt file
+        const std::string path = "csopesy-log.txt";
+        std::ofstream file(path);
+        if (!file) {
+            std::cout << "Could not write " << path << ".\n";
+            return;
+        }
+        file << out.str();
+        file.close();
+        std::cout << "Report generated at " << std::filesystem::absolute(path).string() << "!\n";
+    } else {
+        std::cout << out.str();
+    }
 }
 
 void showProcessScreen(Sim&, const PP& process) {
