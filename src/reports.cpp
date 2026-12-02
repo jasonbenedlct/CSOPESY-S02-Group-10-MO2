@@ -102,7 +102,6 @@ void showUtilReport(Sim& sim, bool saveToFile) {
     out << rule << "\n";
 
     if (saveToFile) {
-        // TODO: Save to txt file
         const std::string path = "csopesy-log.txt";
         std::ofstream file(path);
         if (!file) {
@@ -117,6 +116,38 @@ void showUtilReport(Sim& sim, bool saveToFile) {
     }
 }
 
-void showProcessScreen(Sim&, const PP& process) {
-    if (process) std::cout << "Process screen for " << process->name << " is not implemented yet.\n";
+void showProcessScreen(Sim& sim, const PP& process) {
+    std::ostringstream out;
+
+    out << "Process name: " << process->name << "\n";
+    out << "ID: " << process->id << "\n";
+    out << "Logs:\n";
+
+    for (const std::string logEntry : process->logs) {
+        /*
+        std::tm* localtime = std::localtime(&logEntry.when);
+        char denormalizedTime[50];
+        std::strftime(denormalizedTime, sizeof(denormalizedTime), "%m/%d/%Y %I:%M:%S%p", localtime);
+        
+        out << "(" << denormalizedTime << ") Core:" << logEntry.core << " ";
+        if (logEntry.textId == 0) out << "\"Hello world from " << process->name << "!\"";
+        else out << Symbols::instance().text(logEntry.textId);
+        if (logEntry.hasValue) out << logEntry.value;
+        */
+        out << logEntry << "\n";
+    }
+
+    out << "\n";
+    if (process->state == FINISHED) {
+        out << "Finished!\n";
+    } else {
+        int totalInstructions = process->code.size();
+        int currentLine = std::min((int) process->pc + 1, totalInstructions);
+
+        out << "Current instruction line: " << currentLine << "\n";
+        out << "Lines of code: " << totalInstructions << "\n";
+    }
+    out << "\n";
+
+    std::cout << out.str();
 }
