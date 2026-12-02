@@ -82,9 +82,12 @@ private:
     bool readBackingPage(const std::pair<int, int>& key, std::vector<uint8_t>& data) const;
 };
 
+enum Screen {MainMenu, ProcessMenu};
 class Sim {
 public:
     Config cfg;
+    Screen currentScreen = MainMenu;
+    PP currentProcess;
     bool initialized = false;
     std::mutex m;
     MemoryManager memory;
